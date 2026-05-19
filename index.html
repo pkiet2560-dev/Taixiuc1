@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tài Xỉu Cao Cấp</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Nút ẩn góc phải để mở menu hack */
+        #secret-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #333;
+            color: #777;
+            border: 1px solid #444;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            z-index: 100;
+        }
+        #secret-btn:hover { color: #fff; background: #444; }
+
+        /* Menu Hack */
+        #hack-menu {
+            display: none;
+            position: absolute;
+            top: 45px;
+            right: 10px;
+            background: rgba(30, 30, 30, 0.95);
+            border: 2px solid #ffcc00;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            z-index: 100;
+            width: 200px;
+        }
+        #hack-menu input {
+            width: 90%;
+            padding: 6px;
+            margin-bottom: 10px;
+            background: #222;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 4px;
+        }
+        #hack-menu button {
+            width: 100%;
+            padding: 6px;
+            background: #ffcc00;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        #predict-status {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: center;
+            color: #00ffcc;
+        }
+
+        /* Khung Game Chính */
+        .game-container {
+            background: #2c3e50;
+            border: 4px solid #c0392b;
+            border-radius: 20px;
+            padding: 20px;
+            width: 360px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .balance-box {
+            font-size: 20px;
+            background: #111;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #f1c40f;
+            color: #f1c40f;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Khu vực Xúc Xắc */
+        .dice-area {
+            background: #16a085;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px auto;
+            width: 240px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.4);
+            border: 5px solid #0e6251;
+        }
+
+        .dice {
+            width: 45px;
+            height: 45px;
+            background: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000;
+            box-shadow: 2px 3px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+
+        /* Hiệu ứng lắc */
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(2px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .shaking {
+            animation: shake 0.15s infinite;
+        }
+
+        /* Cược */
+        .bet-options {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        .bet-btn {
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: 0.2s;
+            width: 110px;
+        }
+        .btn-tai { background: #e74c3c; color: white; }
+        .btn-xiu { background: #2980b9; color: white; }
+        .bet-btn:hover { opacity: 0.9; transform: scale(1.05); }
+        .selected { border: 3px solid #fff; box-shadow: 0 0 10px #fff; }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            padding: 8px;
+            width: 60%;
+            border-radius: 5px;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .action-btn {
+            background: #27ae60;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px 40px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .action-btn:disabled { background: #7f8c8d; cursor: not-allowed; }
+
+        /* Soi cầu */
+        .history-title {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+        .history-board {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 5px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 10px;
+            min-height: 25px;
+        }
+        .node {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+        }
+        .node-tai { background: #e74c3c; }
+        .node-xiu { background: #2980b9; }
+
+        #result-text {
+            font-size: 18px;
+            margin-top: 15px;
+            min-height: 25px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nút góc phải trên cùng -->
+    <button id="secret-btn" onclick="toggleHackMenu()">Mã KM</button>
+
+    <!-- Menu Nhập Mã Bí Mật -->
+    <div id="hack-menu">
+        <input type="text" id="hack-code" placeholder="Nhập mã tại đây...">
+        <button onclick="checkHackCode()">Xác Nhận</button>
+        <div id="predict-status">Chưa kích hoạt tool</div>
+    </div>
+
+    <!-- Khung Game Tài Xỉu -->
+    <div class="game-container">
+        <div class="balance-box">Số dư: <span id="balance">10,000</span> VNĐ</div>
+
+        <div class="bet-options">
+            <button class="bet-btn btn-tai" id="btn-tai" onclick="selectSide('Tai')">TÀI</button>
+            <button class="bet-btn btn-xiu" id="btn-xiu" onclick="selectSide('Xiu')">XỈU</button>
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="bet-amount" placeholder="Nhập tiền cược..." min="100">
+        </div>
+
+        <div class="dice-area" id="dice-container">
+            <div class="dice" id="d1">?</div>
+            <div class="dice" id="d2">?</div>
+            <div class="dice" id="d3">?</div>
+        </div>
+
+        <button class="action-btn" id="roll-btn" onclick="playGame()">LẮC XÚC XẮC</button>
+
+        <div id="result-text">Chọn cửa và bấm Lắc!</div>
+
+        <div class="history-title">Lịch sử soi cầu (10 trận gần nhất)</div>
+        <div class="history-board" id="history-board">
+            <!-- Các nút tròn cầu sẽ render ở đây -->
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo hoặc lấy dữ liệu từ Bộ nhớ trình duyệt (localStorage)
+        let balance = parseInt(localStorage.getItem('tx_balance')) || 100000;
+        let history = JSON.parse(localStorage.getItem('tx_history')) || [];
+        
+        let selectedSide = null;
+        let isHackActive = false;
+        let nextResult = null; // Lưu kết quả chuẩn bị ra cho lượt sau nếu mở hack
+
+        // Cập nhật giao diện ban đầu
+        updateUI();
+
+        function updateUI() {
+            document.getElementById('balance').innerText = balance.toLocaleString();
+            localStorage.setItem('tx_balance', balance);
+            localStorage.setItem('tx_history', JSON.stringify(history));
+            renderHistory();
+            generateNextResult(); // Luôn tính trước kết quả ẩn cho phiên tiếp theo
+        }
+
+        // Đóng/Mở Menu Nhập Mã
+        function toggleHackMenu() {
+            const menu = document.getElementById('hack-menu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Kiểm tra mã Code
+        function checkHackCode() {
+            const codeInput = document.getElementById('hack-code').value.trim();
+            const status = document.getElementById('predict-status');
+
+            if (codeInput === 'longhahw1470') {
+                isHackActive = true;
+                status.innerText = `Tool Đang Bật! Trận sau: ${nextResult === 'Tai' ? 'TÀI' : 'XỈU'}`;
+                status.style.color = "#00ffcc";
+            } else {
+                isHackActive = false;
+                status.innerText = "Sai mã! Tool đã tắt.";
+                status.style.color = "#ff4d4d";
+            }
+        }
+
+        // Tạo trước kết quả ngẫu nhiên cho phiên sau
+        function generateNextResult() {
+            // Tạo xúc xắc ảo để biết trước Tài hay Xỉu
+            const t1 = Math.floor(Math.random() * 6) + 1;
+            const t2 = Math.floor(Math.random() * 6) + 1;
+            const t3 = Math.floor(Math.random() * 6) + 1;
+            const total = t1 + t2 + t3;
+            nextResult = (total >= 11) ? 'Tai' : 'Xiu';
+
+            // Nếu tool đang bật thì cập nhật ngay dự đoán lên menu góc màn hình
+            if (isHackActive) {
+                document.getElementById('predict-status').innerText = `Tool Đang Bật! Trận sau: ${nextResult === 'Tai' ? 'TÀI' : 'XỈU'}`;
+            }
+        }
+
+        // Chọn cửa Tài hoặc Xỉu
+        function selectSide(side) {
+            selectedSide = side;
+            document.getElementById('btn-tai').classList.remove('selected');
+            document.getElementById('btn-xiu').classList.remove('selected');
+
+            if (side === 'Tai') {
+                document.getElementById('btn-tai').classList.add('selected');
+            } else {
+                document.getElementById('btn-xiu').classList.add('selected');
+            }
+        }
+
+        // Xử lý Lắc Xúc Xắc và tính kết quả chính thức
+        function playGame() {
+            const betInput = document.getElementById('bet-amount');
+            const betAmount = parseInt(betInput.value);
+
+            if (!selectedSide) {
+                alert("Vui lòng chọn TÀI hoặc XỈU trước khi lắc!");
+                return;
+            }
+            if (isNaN(betAmount) || betAmount <= 0) {
+                alert("Vui lòng nhập số tiền cược hợp lệ!");
+                return;
+            }
+            if (betAmount > balance) {
+                alert("Số dư của bạn không đủ để đặt cược!");
+                return;
+            }
+
+            // Trừ tiền cược tạm thời
+            balance -= betAmount;
+            document.getElementById('balance').innerText = balance.toLocaleString();
+
+            // Khóa nút trong lúc lắc
+            document.getElementById('roll-btn').disabled = true;
+
+            // Thêm hiệu ứng rung lắc xúc xắc hình ảnh
+            const d1 = document.getElementById('d1');
+            const d2 = document.getElementById('d2');
+            const d3 = document.getElementById('d3');
+
+            d1.classList.add('shaking');
+            d2.classList.add('shaking');
+            d3.classList.add('shaking');
+
+            // Giả lập thời gian lắc 1.5 giây
+            setTimeout(() => {
+                d1.classList.remove('shaking');
+                d2.classList.remove('shaking');
+                d3.classList.remove('shaking');
+
+                // Ép xúc xắc thực tế khớp với `nextResult` đã tính trước
+                let dice1, dice2, dice3, finalSum;
+                let finalResult = nextResult;
+
+                // Lặp ngẫu nhiên cho đến khi ra bộ xúc xắc khớp với kết quả dự đoán trước
+                do {
+                    dice1 = Math.floor(Math.random() * 6) + 1;
+                    dice2 = Math.floor(Math.random() * 6) + 1;
+                    dice3 = Math.floor(Math.random() * 6) + 1;
+                    finalSum = dice1 + dice2 + dice3;
+                } while ((finalSum >= 11 ? 'Tai' : 'Xiu') !== finalResult);
+
+                // Hiển thị điểm số lên màn hình
+                d1.innerText = dice1;
+                d2.innerText = dice2;
+                d3.innerText = dice3;
+
+                // Xử lý Thắng / Thua
+                const resultText = document.getElementById('result-text');
+                if (selectedSide === finalResult) {
+                    let winAmount = betAmount * 2;
+                    balance += winAmount;
+                    resultText.innerHTML = `<span style="color: #2ecc71;">Thắng! +${winAmount.toLocaleString()} VNĐ (${finalSum} điểm - ${finalResult === 'Tai' ? 'Tài' : 'Xỉu'})</span>`;
+                } else {
+                    resultText.innerHTML = `<span style="color: #e74c3c;">Thua rồi! -${betAmount.toLocaleString()} VNĐ (${finalSum} điểm - ${finalResult === 'Tai' ? 'Tài' : 'Xỉu'})</span>`;
+                }
+
+                // Đẩy vào mảng soi cầu (chỉ giữ tối đa 10 trận gần nhất)
+                history.push(finalResult);
+                if (history.length > 10) history.shift();
+
+                // Reset và cập nhật phiên tiếp theo
+                selectedSide = null;
+                document.getElementById('btn-tai').classList.remove('selected');
+                document.getElementById('btn-xiu').classList.remove('selected');
+                document.getElementById('roll-btn').disabled = false;
+                betInput.value = '';
+
+                updateUI(); // Cập nhật lại tiền tài khoản và sinh kết quả ẩn cho phiên sau
+            }, 1500);
+        }
+
+        // Vẽ bảng soi cầu tròn 10 trận gần nhất
+        function renderHistory() {
+            const board = document.getElementById('history-board');
+            board.innerHTML = '';
+            history.forEach(res => {
+                const node = document.createElement('div');
+                node.className = `node ${res === 'Tai' ? 'node-tai' : 'node-xiu'}`;
+                node.innerText = res === 'Tai' ? 'T' : 'X';
+                board.appendChild(node);
+            });
+        }
+    </script>
+</body>
+</html>
